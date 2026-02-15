@@ -3,9 +3,43 @@ import { Plus } from "lucide-react";
 import { Edit2 } from "lucide-react";
 import { Trash2 } from "lucide-react";
 import RecordModel from "./RecordModel";
-import { addRecord, updateRecords, deleteRecord, setSearchTerm, resetAllRecords, selectAllRecord,  selectSearchTerm } from '../store/recordSlice'
+import { addRecord, updateRecords, deleteRecord, setSearchTerm, resetAllRecords, selectAllRecords,  selectSearchTerm, selectFilteredRecords } from '../store/recordSlice'
+import {useDispatch, useSelector} from 'react-redux'
+import { useState } from "react";
 
 function RecordTable() {
+    const dispatch = useDispatch();
+    const filteredRecords = useSelector(selectFilteredRecords);
+    const allRecords= useSelector(selectAllRecords)
+    const searchTerm = useSelector(selectSearchTerm);
+
+
+    const storedRecords = [...filteredRecords].sort((a , b)=> a.id -
+    b.id)
+
+
+    const [showModel , setShowModel] = useState(false);
+    const [currentRecord, setCurrentRecord] = useState(null)
+
+    const openCreateModel = ()=>{
+        setCurrentRecord(null);
+        setShowModel(true);
+    }
+
+    const openEditModel = (record)=>{
+        setCurrentRecord(record)
+        setShowModel(true)
+    }
+
+    const closeModel = () =>{
+        setShowModel(false)
+        setCurrentRecord(null)
+    }
+
+    const handleDelete = (record) =>{
+        dispatch(deleteRecord(record.id))
+    }
+
   return (
     <div className='min-h-screen bg-gray-100 p-6'>
         <div className="max-w-7xl mx-auto">
@@ -23,9 +57,13 @@ function RecordTable() {
                     <div className="flex-1 relative">
                         <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" size={20}
                         />
-                        <input type="text" placeholder="Search by name, email or position" className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"/>
+                        <input
+                        value={searchTerm}
+                        onChange={(e)=> dispatch(setSearchTerm(e.target.value))}
+                        type="text" placeholder="Search by name, email or position" className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"/>
                     </div>
-                    <button className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-all ">
+                    <button
+                    onClick={openCreateModel} className="flex items-center justify-center gap-2 bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition-all ">
                         <Plus size={20}/>
                         Add New Record
                     </button>
@@ -61,49 +99,58 @@ function RecordTable() {
 
                         <tbody className="divide-y divide-gray-200">
                             {/* conditional rendereing */}
-                                <tr className="px-6 py-12 text-center text-gray-500 ">
+                                {storedRecords.length === 0 ? 
+                               ( <tr className="px-6 py-12 text-center text-gray-500 ">
                                     <td colSpan="6"> No Record Found</td>
-                                </tr>
-                                {/* else */}
-                                {/* Map Method */}
-                                <tr className="hover:bg-gray-50 transition-colors">
+                                </tr>)
+                                 :
+                                  (
+                                    storedRecords.map((record)=>{
+                                    return(
+                                        <tr  key={record.id} className="hover:bg-gray-50 transition-colors">
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
-                                        1
+                                        {record.id}
                                     </td>
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
-                                        John Doe
+                                        {record.name}
                                     </td>
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
-                                        john@gmail.com
+                                       {record.email}
                                     </td>
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
-                                        9876543
+                                        {record.phone}
                                     </td>
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
-                                        Full Stack Developer
+                                       {record.position}
                                     </td>
                                     <td className="px-6  py-2 whitespace-nowrap text-sm text-gray-900">
                                        <div className="flex items-center justify-center gap-2">
-                                         <button className="flex items-center gap-1 bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition-all text-sm font-medium">
+                                         <button className="flex items-center gap-1 bg-blue-600 text-white px-3 py-1.5 rounded hover:bg-blue-700 transition-all text-sm font-medium" onClick={()=>(openEditModel(record))}>
                                             <Edit2 size={16}/> Edit
                                         </button>
-                                         <button className="flex items-center gap-1 bg-red-600 text-white px-3 py-1.5 rounded hover:bg-red-700 transition-all text-sm font-medium">
+                                         <button className="flex items-center gap-1 bg-red-600 text-white px-3 py-1.5 rounded hover:bg-red-700 transition-all text-sm font-medium" onClick={()=>handleDelete(record)}>
                                             <Trash2 size={16}/> Delete
                                         </button>
                                        </div>
                                     </td>
                                 </tr>
+                                    )
+                                  })
+                                  )}
+                                
                         </tbody>
                     </table>
                 </div>
 
                 {/* Footer Showing Filtered vs Total Result */}
                 <div className="bg-gray-50 px-6 py-3 border-t border-gray-200">
-                    <p className="text-sm text-gray-600 ">Showing Sorted Records of All Records</p>
+                    <p className="text-sm text-gray-600 ">
+                        showing {storedRecords.length} of {allRecords.length} records
+                    </p>
                 </div>
             </div>
         </div>
-        <RecordModel />
+        {/* <RecordModel /> */}
     </div>
   )
 }

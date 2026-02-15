@@ -49,7 +49,7 @@ const demoRecords = [
 const loadRecordsFromStorage = () =>{
     try {
         const savedRecords = localStorage.getItem("employeeRecords")
-        return savedRecords ? JSON.parse(savedRecords): demoRecords
+        return savedRecords ? JSON.parse(savedRecords): demoRecords;
     } catch (error) {
         console.error("error loading records", error)
     }
@@ -64,9 +64,9 @@ const calculateNextId = (records) => {
 export  const recordsSlice = createSlice({
     name:'records',
     initialState:{
-        items: demoRecords,
-        searchTerm:"",
-        nextId:calculateNextId(loadRecordsFromStorage())
+        items: loadRecordsFromStorage() ,
+        searchTerm: "",
+        nextId: calculateNextId(loadRecordsFromStorage())
     },
     reducers:{
         addRecord:(state, action) =>{
@@ -87,7 +87,7 @@ export  const recordsSlice = createSlice({
         },
         deleteRecord:(state, action)=>{
             state.items= state.items.filter((r)=> r.id !== action.payload);
-            localStorage.setItem("employeeRecord", JSON.stringify(setitems))
+            localStorage.setItem("employeeRecords", JSON.stringify(state.items))
             state.nextId = calculateNextId(state.items)
         },
         setSearchTerm:(state, action)=>{
@@ -96,7 +96,7 @@ export  const recordsSlice = createSlice({
         resetAllRecords:(state, action)=>{
             state.items = demoRecords;
             state.nextId = calculateNextId(demoRecords)
-            localStorage.setItem("employeeRecord", JSON.stringify(demoRecords))
+            localStorage.setItem("employeeRecords", JSON.stringify(demoRecords))
         }
     }
 
@@ -104,18 +104,20 @@ export  const recordsSlice = createSlice({
 
 export const { addRecord, updateRecords, deleteRecord, setSearchTerm, resetAllRecords} = recordsSlice.actions
 
-export const selectAllRecord =(state)=>{state.records.items}
+// export const selectAllRecords = (state)=>{state.records.items }
+
+export const selectAllRecords = (state) => state.records?.items ?? [];
 export const selectSearchTerm = (state)=>{state.records.searchTerm}
 
 export const selectFilteredRecords =(state)=>{
     const term = state.records.searchTerm.toLowerCase();
-    return state.records.itmes.filter(
-        (r)=>{
+    return state.records.items.filter(
+        (r) => 
             r.name.toLowerCase().includes(term)||
             r.email.toLowerCase().includes(term)||
-            r.positon.toLowerCase().includes(term)
-        }
-    )
-}
+            r.position.toLowerCase().includes(term)
+        
+    );
+};
 
 export default recordsSlice.reducer
